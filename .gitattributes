@@ -1,0 +1,11 @@
+# Normalisation des fins de ligne ; les binaires audio/poids restent binaires
+* text=auto
+*.py text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.ps1 text eol=crlf
+*.wav binary
+*.pth binary
+*.pt binary
+*.safetensors binary
+*.gguf binary

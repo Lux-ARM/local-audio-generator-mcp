@@ -1,0 +1,30 @@
+{
+  "_comment": "Modèle public : copier en config/audio-mcp.json puis remplacer les chemins. Les variables %VAR% et ~ sont résolues par le serveur.",
+  "root": "C:/LOCAL_AI",
+  "storage": {
+    "models_root": "models",
+    "outputs_root": "outputs/audio",
+    "jobs_root": "jobs",
+    "logs_root": "logs",
+    "downloads_root": "downloads"
+  },
+  "engines": {
+    "ace_step": {
+      "python": "C:/path/to/env-music/Scripts/python.exe",
+      "repo": "C:/path/to/ace-step-1.5",
+      "checkpoints": "C:/path/to/models/ACE-Step-Ace-Step1.5",
+      "int8_checkpoint": "C:/path/to/ace-step-int8-dit/int8-dit-state.pth"
+    },
+    "stable_audio": {
+      "python": "C:/path/to/env-sfx/Scripts/python.exe",
+      "tools_repo": "C:/path/to/stable-audio-tools",
+      "model_dir": "C:/path/to/models/stable-audio-open-small",
+      "hf_cache": "C:/path/to/hf-cache"
+    }
+  },
+  "limits": {
+    "min_free_ram_mib": 600,
+    "gpu_lock_timeout_s": 900,
+    "max_job_seconds": 900
+  }
+}

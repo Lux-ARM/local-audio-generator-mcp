@@ -1,0 +1,62 @@
+﻿{
+  "version": 1,
+  "comment": "Manifeste public : uniquement des modÃ¨les dont la source, la version, les fichiers et la licence ont Ã©tÃ© vÃ©rifiÃ©s. Chemins via %MODELS_ROOT% (aucun chemin machine).",
+  "models": [
+    {
+      "id": "stable-audio-open-small",
+      "name": "Stable Audio Open Small",
+      "description": "GÃ©nÃ©ration d'effets sonores, d'ambiances et de musiques courtes (max 11,89 s Ã  44,1 kHz).",
+      "engine": "stable_audio",
+      "version": "hf-ea277217",
+      "capabilities": ["sfx", "ambience", "short_music"],
+      "source": "https://huggingface.co/stabilityai/stable-audio-open-small",
+      "download_url": "https://huggingface.co/stabilityai/stable-audio-open-small/resolve/ea2772170fc06f80dfd02bea6e57a44d9d4bc9d3",
+      "files": [
+        { "name": "model.safetensors", "size": 1676829212, "sha256": null },
+        { "name": "model_config.json", "size": 5622, "sha256": null }
+      ],
+      "license": "Stability AI Community License (gated, acceptation requise)",
+      "gated": true,
+      "dependencies": ["t5-base", "env-sfx"],
+      "local_path": "%MODELS_ROOT%/audio/stable-audio-open-small"
+    },
+    {
+      "id": "t5-base",
+      "name": "T5-base (encodeur texte Stable Audio)",
+      "description": "Encodeur texte T5-base utilisÃ© par le pipeline Stable Audio Open Small.",
+      "engine": "stable_audio",
+      "version": "hf-t5-base",
+      "capabilities": ["text_encoder"],
+      "source": "https://huggingface.co/google-t5/t5-base",
+      "download_url": "https://huggingface.co/google-t5/t5-base/resolve/main",
+      "files": [
+        { "name": "model.safetensors", "size": 891646390, "sha256": null },
+        { "name": "config.json", "size": 1208, "sha256": null },
+        { "name": "spiece.model", "size": 791656, "sha256": null },
+        { "name": "tokenizer.json", "size": 1389353, "sha256": null }
+      ],
+      "license": "Apache-2.0",
+      "dependencies": ["env-sfx"],
+      "local_path": "%MODELS_ROOT%/audio/t5-base"
+    },
+    {
+      "id": "ace-step-1.5",
+      "name": "ACE-Step 1.5 (DiT BF16 + VAE + encodeur texte)",
+      "description": "Poids du modÃ¨le ACE-Step 1.5 pour l'installation Python de rÃ©fÃ©rence.",
+      "engine": "ace_step",
+      "version": "hf-19671f40",
+      "capabilities": ["music", "instrumental", "vocal"],
+      "source": "https://huggingface.co/ACE-Step/Ace-Step1.5",
+      "download_url": "https://huggingface.co/ACE-Step/Ace-Step1.5/resolve/19671f406d603126926c1b7e2adc169acbcade22",
+      "files": [
+        { "name": "acestep-v15-turbo/model.safetensors", "size": 4787825604, "sha256": null },
+        { "name": "acestep-v15-turbo/silence_latent.pt", "size": 3841215, "sha256": null },
+        { "name": "Qwen3-Embedding-0.6B/model.safetensors", "size": 1191586416, "sha256": null },
+        { "name": "vae/diffusion_pytorch_model.safetensors", "size": 337431388, "sha256": null }
+      ],
+      "license": "MIT (dÃ©pÃ´t ACE-Step)",
+      "dependencies": ["env-music"],
+      "local_path": "%MODELS_ROOT%/audio/ace-step-1.5"
+    }
+  ]
+}

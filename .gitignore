@@ -1,0 +1,33 @@
+# Caches et temporaires
+__pycache__/
+*.py[cod]
+.cache/
+*.tmp
+*.part
+
+# Configuration locale (contient les chemins de la machine)
+config/audio-mcp.json
+models/registry.json
+models/models.local.json
+
+# Données d'exécution (jobs, sorties, logs)
+jobs/
+storage/
+outputs/
+logs/
+
+# Productions audio et poids de modèles : jamais dans Git
+*.wav
+*.mp3
+*.flac
+*.pth
+*.pt
+*.safetensors
+*.gguf
+*.ckpt
+*.onnx
+*.bin
+
+# Résultats de tests locaux
+tests/phase2*_results.json
+portability-test/
