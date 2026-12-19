@@ -45,6 +45,8 @@ class ConfigTest(unittest.TestCase):
         self.assertIn("exists", report["storage.outputs_root"])
 
 
+@unittest.skipUnless((ROOT / "models" / "registry.json").exists(),
+                     "registre local absent (clone public sans configuration)")
 class RegistryTest(unittest.TestCase):
     def test_registry_schema_and_entries(self):
         registry = ModelRegistry(load())

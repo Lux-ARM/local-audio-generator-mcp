@@ -8,6 +8,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SERVER = ROOT / "scripts" / "run_server.py"
+sys.path.insert(0, str(ROOT / "src"))
+
+from audio_mcp.config import load as _load_config  # noqa: E402
+
+_LOCAL_CONFIG = _load_config()
+LOCAL_REGISTRY = (ROOT / "models" / "registry.json").exists()
+_ACE_PYTHON = _LOCAL_CONFIG.engine_path("ace_step", "python")
+ACE_READY = _ACE_PYTHON is not None and _ACE_PYTHON.exists()
 DIAGNOSTIC_TOOLS = (
     "health_check", "list_engines", "check_engine_status", "check_dependencies",
     "list_models", "get_model_info", "check_model_status", "get_storage_info",
@@ -92,6 +100,7 @@ class StdioProtocolTest(unittest.TestCase):
         self.assertFalse(is_error)
         self.assertIn(payload["state"], ("ready", "partial", "missing", "unconfigured"))
 
+    @unittest.skipUnless(LOCAL_REGISTRY, "registre local absent (clone public sans configuration)")
     def test_06_models(self):
         is_error, payload = call_tool(self.proc, 6, "list_models")
         self.assertFalse(is_error)
@@ -99,6 +108,7 @@ class StdioProtocolTest(unittest.TestCase):
         ids = {model["id"] for model in payload["models"]}
         self.assertIn("stable-audio-open-small", ids)
 
+    @unittest.skipUnless(LOCAL_REGISTRY, "registre local absent (clone public sans configuration)")
     def test_07_model_info_and_status(self):
         is_error, payload = call_tool(self.proc, 7, "get_model_info", {"model_id": "stable-audio-open-small"})
         self.assertFalse(is_error)
@@ -116,6 +126,7 @@ class StdioProtocolTest(unittest.TestCase):
         self.assertFalse(is_error)
         self.assertIn("outputs_root", payload["storage"])
 
+    @unittest.skipUnless(ACE_READY, "environnement ACE-Step non configuré sur cette machine")
     def test_10_dependencies(self):
         is_error, payload = call_tool(self.proc, 11, "check_dependencies", {"engine": "ace_step"})
         self.assertFalse(is_error)
