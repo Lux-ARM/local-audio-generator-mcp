@@ -20,7 +20,9 @@ DIAGNOSTIC_TOOLS = (
     "health_check", "list_engines", "check_engine_status", "check_dependencies",
     "list_models", "get_model_info", "check_model_status", "get_storage_info",
 )
-GENERATION_TOOLS = ("generate_ace_step", "generate_stable_audio", "get_job", "list_jobs", "cancel_job")
+GENERATION_TOOLS = ("generate_ace_step", "generate_stable_audio", "get_job", "list_jobs", "cancel_job",
+                    "list_tts_voices", "synthesize_speech", "transcribe_audio", "transcribe_media",
+                    "recommend_audio_model")
 
 
 def rpc(process, message):

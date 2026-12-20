@@ -232,5 +232,9 @@ def build_tools(ctx: ToolContext) -> dict[str, ToolSpec]:
         _spec("get_storage_info", "Tailles des racines de stockage et espace disque libre.", get_storage_info),
     ]
     from .adapters import generation_tools  # import local : évite le cycle tools <-> adapters
+    from .stt import stt_tools
+    from .recommend import recommend_tools
     specs += list(generation_tools(ctx).values())
+    specs += list(stt_tools(ctx).values())
+    specs += list(recommend_tools(ctx).values())
     return {spec["name"]: spec for spec in specs}

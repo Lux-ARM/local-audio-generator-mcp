@@ -7,12 +7,15 @@ Chaque moteur tourne dans son propre environnement Python (jamais fusionné) :
 """
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
 from typing import Any, Callable
 
 from .config import Config, ConfigError
 from .jobs import JobManager
+from .models import RegistryError
+from . import tts as tts_catalog
 from .tools import ToolContext
 
 #: Limite native mesurée de Stable Audio Open Small : 524 288 trames à 44 100 Hz.
@@ -137,6 +140,102 @@ def generate_stable_audio(ctx: ToolContext, args: dict) -> dict:
     return ctx.jobs.submit("stable_audio", params, lambda record: prepare_stable_audio(ctx.config, record, params))
 
 
+def _hf_cache_for(ctx: ToolContext, model_id: str):
+    """Déduit HF_HOME du chemin local du modèle (…/hub/models--X/snapshots/rév)."""
+    if ctx.registry is None:
+        return None
+    try:
+        entry = ctx.registry.get(model_id)
+    except RegistryError:
+        return None
+    local = ctx.registry.local_path(entry)
+    hub = local.parents[2] if len(local.parents) > 2 else None
+    return hub.parent if hub is not None and hub.name.lower() == "hub" else None
+
+
+def _tts_env(ctx: ToolContext, model_id: str) -> dict:
+    env = _base_env()
+    cache = _hf_cache_for(ctx, model_id)
+    if cache is not None:
+        env["HF_HOME"] = str(cache)
+        env["HF_HUB_OFFLINE"] = "1"
+        env["TRANSFORMERS_OFFLINE"] = "1"
+    return env
+
+
+def prepare_kokoro(config: Config, record: dict, params: dict) -> tuple[list[str], str, dict]:
+    python = _require(config, "kokoro_tts", "python")
+    runner = _runner(config, "kokoro", "runner_generate.py")
+    if not runner.exists():
+        raise ConfigError(f"runner absent : {runner}")
+    command = [str(python), str(runner), "--voice", params["voice"],
+               "--speed", str(params["speed"]), "--text", params["text"],
+               "--out", record["output_path"]]
+    return command, str(config.base_dir), params["env"]
+
+
+def prepare_reverb(config: Config, record: dict, params: dict) -> tuple[list[str], str, dict]:
+    python = _require(config, "reverb_tts", "python")
+    runner = _runner(config, "reverb", "runner_generate.py")
+    if not runner.exists():
+        raise ConfigError(f"runner absent : {runner}")
+    command = [str(python), str(runner), "--model-dir", params["model_dir"],
+               "--voice", params["voice"], "--text", params["text"],
+               "--language", params["language"], "--variant", "int8",
+               "--out", record["output_path"]]
+    return command, str(config.base_dir), params["env"]
+
+
+def list_tts_voices(ctx: ToolContext, args: dict) -> dict:
+    return tts_catalog.list_voices(ctx, engine=args.get("engine"), language=args.get("language"),
+                                   voice_type=args.get("voice_type"))
+
+
+def synthesize_speech(ctx: ToolContext, args: dict) -> dict:
+    engine = args["engine"]
+    text = (args.get("text") or "").strip()
+    if not text:
+        raise ValueError("texte vide")
+    if len(text) > 2000:
+        raise ValueError(f"texte trop long : {len(text)} caractères (max 2000)")
+
+    requested = {key: args.get(key) for key in ("speed", "style", "whisper") if args.get(key) is not None}
+    accepted, refused = tts_catalog.validate_controls(engine, requested)
+    if refused:
+        raise ValueError(json.dumps({
+            "message": "contrôles non supportés : rien n'a été ignoré silencieusement",
+            "refused": refused,
+        }, ensure_ascii=False))
+
+    if engine == "qwen3_tts":
+        raise ValueError("Qwen3-TTS reste expérimental (RTF 16-32) : utiliser kokoro ou reverb pour l'instant")
+    if engine not in ("kokoro", "reverb"):
+        raise ValueError(f"moteur TTS inconnu : {engine} (kokoro, reverb, qwen3_tts)")
+
+    catalogue = {v["voice_id"]: v for v in tts_catalog.all_voices(ctx) if v["engine"] == engine}
+    voice = args.get("voice") or ("af_heart" if engine == "kokoro" else "en_female_narrator")
+    if voice not in catalogue:
+        raise ValueError(f"voix inconnue {voice!r} pour {engine} ; exemples : {sorted(catalogue)[:8]}")
+    entry = catalogue[voice]
+
+    language = args.get("language") or entry["language"].split("-")[0]
+    params = {"engine": engine, "voice": voice, "text": text, "language": language,
+              "speed": float(accepted.get("speed", 1.0))}
+    if engine == "kokoro":
+        params["env"] = _tts_env(ctx, "kokoro-82m")
+        prepare = lambda record: prepare_kokoro(ctx.config, record, params)  # noqa: E731
+    else:
+        if ctx.registry is None:
+            raise ValueError("registre absent : Reverb-TTS introuvable")
+        model_dir = ctx.registry.local_path(ctx.registry.get("reverb-tts"))
+        if not model_dir.exists():
+            raise ValueError(f"modèle Reverb-TTS absent : {model_dir}")
+        params["model_dir"] = str(model_dir)
+        params["env"] = _tts_env(ctx, "reverb-tts")
+        prepare = lambda record: prepare_reverb(ctx.config, record, params)  # noqa: E731
+    return ctx.jobs.submit(engine, params, prepare)
+
+
 def get_job(ctx: ToolContext, args: dict) -> dict:
     record = ctx.jobs.get(args["job_id"])
     if record is None:
@@ -203,4 +302,28 @@ def generation_tools(ctx: ToolContext) -> dict[str, dict]:
                           {"limit": {"type": "integer", "default": 50}}),
         "cancel_job": spec("cancel_job", "Annule un job en file ou en cours.", cancel_job,
                            {"job_id": {"type": "string"}}, ["job_id"]),
+        "list_tts_voices": spec(
+            "list_tts_voices",
+            "Catalogue vocal TTS découvert localement (Kokoro, Reverb, Qwen3-TTS) avec "
+            "contrôles réellement supportés, langues testées et licences.",
+            list_tts_voices,
+            {"engine": {"type": "string", "enum": ["kokoro", "reverb", "qwen3_tts"]},
+             "language": {"type": "string"},
+             "voice_type": {"type": "string"}},
+            [],
+        ),
+        "synthesize_speech": spec(
+            "synthesize_speech",
+            "Lance une synthèse vocale en job asynchrone. Les contrôles non supportés "
+            "sont refusés explicitement (jamais ignorés).",
+            synthesize_speech,
+            {
+                "text": {"type": "string", "maxLength": 2000},
+                "engine": {"type": "string", "enum": ["kokoro", "reverb", "qwen3_tts"]},
+                "voice": {"type": "string"},
+                "language": {"type": "string"},
+                "speed": {"type": "number", "minimum": 0.5, "maximum": 2.0},
+            },
+            ["text", "engine"],
+        ),
     }

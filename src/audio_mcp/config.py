@@ -30,6 +30,12 @@ ENV_OVERRIDES = {
     "AUDIO_MCP_SAOS_REPO": ("engines", "stable_audio", "tools_repo"),
     "AUDIO_MCP_SAOS_MODEL": ("engines", "stable_audio", "model_dir"),
     "AUDIO_MCP_SAOS_HF_CACHE": ("engines", "stable_audio", "hf_cache"),
+    "AUDIO_MCP_KOKORO_PYTHON": ("engines", "kokoro_tts", "python"),
+    "AUDIO_MCP_REVERB_PYTHON": ("engines", "reverb_tts", "python"),
+    "AUDIO_MCP_STT_QWEN_PYTHON": ("engines", "stt_qwen3_asr", "python"),
+    "AUDIO_MCP_STT_WHISPER_PYTHON": ("engines", "stt_whisper", "python"),
+    "AUDIO_MCP_STT_WHISTLE_PYTHON": ("engines", "stt_whistle", "python"),
+    "AUDIO_MCP_STT_PARAKEET_PYTHON": ("engines", "stt_parakeet", "python"),
 }
 
 DEFAULT_STORAGE = {
@@ -72,6 +78,10 @@ class Config:
         }
         self.engines: dict[str, dict[str, str]] = data.get("engines", {})
         self.limits: dict[str, Any] = data.get("limits", {})
+        self.input_roots: list[Path] = [
+            self.resolve_path(value)
+            for value in data.get("input_roots", ["outputs/audio", "downloads"])
+        ]
 
     def resolve_path(self, value: str) -> Path:
         """Résout une valeur : variables d'environnement puis racine si relatif."""

@@ -1,4 +1,4 @@
-﻿{
+{
   "version": 1,
   "comment": "Manifeste public : uniquement des modÃ¨les dont la source, la version, les fichiers et la licence ont Ã©tÃ© vÃ©rifiÃ©s. Chemins via %MODELS_ROOT% (aucun chemin machine).",
   "models": [
@@ -8,16 +8,31 @@
       "description": "GÃ©nÃ©ration d'effets sonores, d'ambiances et de musiques courtes (max 11,89 s Ã  44,1 kHz).",
       "engine": "stable_audio",
       "version": "hf-ea277217",
-      "capabilities": ["sfx", "ambience", "short_music"],
+      "capabilities": [
+        "sfx",
+        "ambience",
+        "short_music"
+      ],
       "source": "https://huggingface.co/stabilityai/stable-audio-open-small",
       "download_url": "https://huggingface.co/stabilityai/stable-audio-open-small/resolve/ea2772170fc06f80dfd02bea6e57a44d9d4bc9d3",
       "files": [
-        { "name": "model.safetensors", "size": 1676829212, "sha256": null },
-        { "name": "model_config.json", "size": 5622, "sha256": null }
+        {
+          "name": "model.safetensors",
+          "size": 1676829212,
+          "sha256": null
+        },
+        {
+          "name": "model_config.json",
+          "size": 5622,
+          "sha256": null
+        }
       ],
       "license": "Stability AI Community License (gated, acceptation requise)",
       "gated": true,
-      "dependencies": ["t5-base", "env-sfx"],
+      "dependencies": [
+        "t5-base",
+        "env-sfx"
+      ],
       "local_path": "%MODELS_ROOT%/audio/stable-audio-open-small"
     },
     {
@@ -26,17 +41,37 @@
       "description": "Encodeur texte T5-base utilisÃ© par le pipeline Stable Audio Open Small.",
       "engine": "stable_audio",
       "version": "hf-t5-base",
-      "capabilities": ["text_encoder"],
+      "capabilities": [
+        "text_encoder"
+      ],
       "source": "https://huggingface.co/google-t5/t5-base",
       "download_url": "https://huggingface.co/google-t5/t5-base/resolve/main",
       "files": [
-        { "name": "model.safetensors", "size": 891646390, "sha256": null },
-        { "name": "config.json", "size": 1208, "sha256": null },
-        { "name": "spiece.model", "size": 791656, "sha256": null },
-        { "name": "tokenizer.json", "size": 1389353, "sha256": null }
+        {
+          "name": "model.safetensors",
+          "size": 891646390,
+          "sha256": null
+        },
+        {
+          "name": "config.json",
+          "size": 1208,
+          "sha256": null
+        },
+        {
+          "name": "spiece.model",
+          "size": 791656,
+          "sha256": null
+        },
+        {
+          "name": "tokenizer.json",
+          "size": 1389353,
+          "sha256": null
+        }
       ],
       "license": "Apache-2.0",
-      "dependencies": ["env-sfx"],
+      "dependencies": [
+        "env-sfx"
+      ],
       "local_path": "%MODELS_ROOT%/audio/t5-base"
     },
     {
@@ -45,18 +80,118 @@
       "description": "Poids du modÃ¨le ACE-Step 1.5 pour l'installation Python de rÃ©fÃ©rence.",
       "engine": "ace_step",
       "version": "hf-19671f40",
-      "capabilities": ["music", "instrumental", "vocal"],
+      "capabilities": [
+        "music",
+        "instrumental",
+        "vocal"
+      ],
       "source": "https://huggingface.co/ACE-Step/Ace-Step1.5",
       "download_url": "https://huggingface.co/ACE-Step/Ace-Step1.5/resolve/19671f406d603126926c1b7e2adc169acbcade22",
       "files": [
-        { "name": "acestep-v15-turbo/model.safetensors", "size": 4787825604, "sha256": null },
-        { "name": "acestep-v15-turbo/silence_latent.pt", "size": 3841215, "sha256": null },
-        { "name": "Qwen3-Embedding-0.6B/model.safetensors", "size": 1191586416, "sha256": null },
-        { "name": "vae/diffusion_pytorch_model.safetensors", "size": 337431388, "sha256": null }
+        {
+          "name": "acestep-v15-turbo/model.safetensors",
+          "size": 4787825604,
+          "sha256": null
+        },
+        {
+          "name": "acestep-v15-turbo/silence_latent.pt",
+          "size": 3841215,
+          "sha256": null
+        },
+        {
+          "name": "Qwen3-Embedding-0.6B/model.safetensors",
+          "size": 1191586416,
+          "sha256": null
+        },
+        {
+          "name": "vae/diffusion_pytorch_model.safetensors",
+          "size": 337431388,
+          "sha256": null
+        }
       ],
       "license": "MIT (dÃ©pÃ´t ACE-Step)",
-      "dependencies": ["env-music"],
+      "dependencies": [
+        "env-music"
+      ],
       "local_path": "%MODELS_ROOT%/audio/ace-step-1.5"
+    },
+    {
+      "id": "parakeet-tdt-0.6b-v3-q8_0",
+      "name": "Parakeet TDT 0.6B v3 (GGUF Q8_0)",
+      "description": "STT via transcribe.cpp.",
+      "engine": "ace_step",
+      "version": "gguf-q8_0",
+      "capabilities": [
+        "stt"
+      ],
+      "source": "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3",
+      "download_url": "https://huggingface.co/handy-computer/parakeet-tdt-0.6b-v3-gguf/resolve/main",
+      "files": [
+        {
+          "name": "parakeet-tdt-0.6b-v3-Q8_0.gguf",
+          "size": 739508576,
+          "sha256": "5859F77944EFCD8EAFA23A6350731960B2B55B2203DF51F319665C807D802CC7"
+        }
+      ],
+      "license": "CC-BY-4.0 (poids) / MIT (runtime)",
+      "dependencies": [
+        "transcribe.cpp"
+      ],
+      "local_path": "%MODELS_ROOT%/audio/parakeet-tdt-0.6b-v3-q8_0"
+    },
+    {
+      "id": "qwen3-asr-0.6b",
+      "name": "Qwen3-ASR 0.6B",
+      "description": "STT Qwen multilingue.",
+      "engine": "ace_step",
+      "version": "hf-5eb14417",
+      "capabilities": [
+        "stt"
+      ],
+      "source": "https://huggingface.co/Qwen/Qwen3-ASR-0.6B",
+      "download_url": "https://huggingface.co/Qwen/Qwen3-ASR-0.6B/resolve/main",
+      "files": [],
+      "license": "Apache-2.0",
+      "dependencies": [
+        "env-stt-qwen3-asr"
+      ],
+      "local_path": "%MODELS_ROOT%/audio/qwen3-asr-0.6b"
+    },
+    {
+      "id": "whisper-small",
+      "name": "Whisper-small (faster-whisper)",
+      "description": "STT CPU INT8.",
+      "engine": "ace_step",
+      "version": "systran-ct2",
+      "capabilities": [
+        "stt"
+      ],
+      "source": "https://huggingface.co/Systran/faster-whisper-small",
+      "download_url": "https://huggingface.co/Systran/faster-whisper-small/resolve/main",
+      "files": [],
+      "license": "voir depot Systran",
+      "dependencies": [
+        "env-stt-faster-whisper"
+      ],
+      "local_path": "%MODELS_ROOT%/audio/whisper-small"
+    },
+    {
+      "id": "whistle",
+      "name": "Whistle (Cactus)",
+      "description": "STT leger CPU.",
+      "engine": "ace_step",
+      "version": "cactus-4.4.0",
+      "capabilities": [
+        "stt"
+      ],
+      "source": "https://huggingface.co/Cactus-Compute/whistle",
+      "download_url": null,
+      "files": [],
+      "license": "Apache-2.0",
+      "dependencies": [
+        "env-stt-whistle"
+      ],
+      "local_path": "%MODELS_ROOT%/audio/whistle"
     }
   ]
 }

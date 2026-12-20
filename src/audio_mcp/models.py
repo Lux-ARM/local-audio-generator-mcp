@@ -65,7 +65,10 @@ class ModelRegistry:
                 "ok": actual is not None and (expected is None or actual == expected),
             })
         ok_count = sum(1 for f in files if f["ok"])
-        state = "present" if files and ok_count == len(files) else ("partial" if ok_count else "missing")
+        if not files:
+            state = "present" if root.exists() else "missing"
+        else:
+            state = "present" if ok_count == len(files) else ("partial" if ok_count else "missing")
         return {
             "model_id": model_id, "root": str(root), "root_exists": root.exists(),
             "state": state, "files_ok": ok_count, "files_total": len(files), "files": files,

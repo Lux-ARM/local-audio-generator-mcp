@@ -16,6 +16,10 @@ storage/
 outputs/
 logs/
 
+# Environnements embarqués des adaptateurs (venvs, runtimes natifs)
+adapters/*/env/
+adapters/parakeet/runtime/
+
 # Productions audio et poids de modèles : jamais dans Git
 *.wav
 *.mp3
@@ -29,5 +33,5 @@ logs/
 *.bin
 
 # Résultats de tests locaux
-tests/phase2*_results.json
+tests/phase*_results.json
 portability-test/

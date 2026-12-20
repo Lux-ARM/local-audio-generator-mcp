@@ -20,8 +20,27 @@
       "tools_repo": "C:/path/to/stable-audio-tools",
       "model_dir": "C:/path/to/models/stable-audio-open-small",
       "hf_cache": "C:/path/to/hf-cache"
+    },
+    "kokoro_tts": {
+      "python": "C:/path/to/env-tts-kokoro/Scripts/python.exe"
+    },
+    "reverb_tts": {
+      "python": "C:/path/to/env-tts-reverb/Scripts/python.exe"
+    },
+    "stt_qwen3_asr": {
+      "python": "C:/path/to/env-stt-qwen3-asr/Scripts/python.exe"
+    },
+    "stt_whisper": {
+      "python": "C:/path/to/env-stt-faster-whisper/Scripts/python.exe"
+    },
+    "stt_whistle": {
+      "python": "C:/path/to/env-stt-whistle/Scripts/python.exe"
+    },
+    "stt_parakeet": {
+      "python": "C:/path/to/env-parakeet/Scripts/python.exe"
     }
   },
+  "input_roots": ["outputs/audio", "downloads"],
   "limits": {
     "min_free_ram_mib": 600,
     "gpu_lock_timeout_s": 900,

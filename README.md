@@ -14,7 +14,23 @@ engines installed on the machine through isolated adapters with configurable pat
 Diagnostics (no model needed): `health_check`, `list_engines`, `check_engine_status`,
 `check_dependencies`, `list_models`, `get_model_info`, `check_model_status`, `get_storage_info`.
 
-Generation and jobs: `generate_ace_step`, `generate_stable_audio`, `get_job`, `list_jobs`, `cancel_job`.
+Generation, speech and jobs: `generate_ace_step`, `generate_stable_audio`, `transcribe_audio`,
+`transcribe_media`, `synthesize_speech`, `list_tts_voices`, `recommend_audio_model`,
+`get_job`, `list_jobs`, `cancel_job`.
+
+## Capabilities
+
+| Function | Engines | Notes |
+|---|---|---|
+| Music generation | ACE-Step | instrumental / vocal, 30-120 s tested |
+| Sound effects | Stable Audio Open Small | native limit 11.89 s |
+| Speech-to-text | Parakeet (planned), Qwen3-ASR, Whisper, Whistle | FLEURS fr/en benchmarks |
+| Text-to-speech | Kokoro (54 voices, 9 languages), Reverb (16 presets), Qwen3-TTS (experimental) | |
+| Local video transcription | FFmpeg extraction + any STT engine | source file never deleted |
+
+A non-multimodal agent can call `transcribe_audio` / `transcribe_media`, read the returned
+`transcript.txt` / `transcript.json` from `get_job`, and then reason on the text - no audio
+capability needed on the agent side.
 
 ## Quick start
 
@@ -109,7 +125,22 @@ les moteurs installés sur la machine via des adaptateurs isolés aux chemins co
 
 Diagnostic (sans modèle) : `health_check`, `list_engines`, `check_engine_status`,
 `check_dependencies`, `list_models`, `get_model_info`, `check_model_status`, `get_storage_info`.
-Génération et jobs : `generate_ace_step`, `generate_stable_audio`, `get_job`, `list_jobs`, `cancel_job`.
+Génération, parole et jobs : `generate_ace_step`, `generate_stable_audio`, `transcribe_audio`,
+`transcribe_media`, `synthesize_speech`, `list_tts_voices`, `recommend_audio_model`,
+`get_job`, `list_jobs`, `cancel_job`.
+
+## Capacités
+
+| Fonction | Moteurs | Notes |
+|---|---|---|
+| Musique | ACE-Step | instrumental / vocal, 30-120 s testés |
+| Effets sonores | Stable Audio Open Small | limite native 11,89 s |
+| Transcription (STT) | Parakeet (prévu), Qwen3-ASR, Whisper, Whistle | benchmarks FLEURS fr/en |
+| Synthèse vocale (TTS) | Kokoro (54 voix, 9 langues), Reverb (16 profils), Qwen3-TTS (expérimental) | |
+| Transcription vidéo locale | extraction FFmpeg + tout moteur STT | fichier source jamais supprimé |
+
+Un agent non multimodal peut appeler `transcribe_audio` / `transcribe_media`, lire `transcript.txt`
+ou `transcript.json` via `get_job`, puis raisonner sur le texte - sans capacité audio côté agent.
 
 ## Démarrage rapide
 
